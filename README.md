@@ -44,9 +44,8 @@ The build inlines the JS, CSS and fonts into `dist/index.html`; `dist/og.jpg` is
 
 ## Deploying
 
-The repo is ready for [Vercel](https://vercel.com): `vercel.json` runs `npm run build` and serves `dist/`.
+This repo is deployed on [Vercel](https://vercel.com) at [pip-planet.vercel.app](https://pip-planet.vercel.app) and connected to GitHub: pushes to `main` deploy to production automatically. `vercel.json` runs `npm run build` and serves `dist/`.
 
-- **Automatic:** connect the GitHub repo in Vercel (Project → Settings → Git). Pushes to `main` then deploy to production.
 - **Manual:** `npx vercel --prod`.
 - **Custom domain:** the social meta tags in `index.html` (`canonical`, `og:url`, `og:image`, `twitter:image`) and the credits in `src/ui/TitleScreen.tsx` point at `https://pip-planet.vercel.app/`. Update them, then `npm run build`, if you move to another domain.
 
