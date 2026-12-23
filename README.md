@@ -6,6 +6,8 @@ A tiny nostalgic 3D planet that **Pip**, a very small coding agent, calls home. 
 
 **Play:** [pip-planet.vercel.app](https://pip-planet.vercel.app)
 
+![In play — Pip on the meadow with bug butterflies, idea trees, floating idea lanterns from a friend, the rocket fuel HUD and terminal log](docs/gameplay.jpg)
+
 ## Features
 
 - **12 places to explore** — a rubber duck pond, cherry blossom grove, glowing mushroom forest, snowy campfire, launch pad and more.
