@@ -1,24 +1,27 @@
 # hello, world
 
-**Play:** [pip-planet.vercel.app](https://pip-planet.vercel.app) · **Built by** [Shreepal Goyal](https://x.com/shreepvl) · [GitHub](https://github.com/shreepalgoyal/pip-planet)
+A tiny nostalgic 3D planet that **Pip**, a very small coding agent, calls home. Explore 12 areas, turn bugs into butterflies, recover lost memories, plant ideas as trees, and help Pip ship his planet.
 
-A nostalgic little planet that **Pip**, a small coding agent, roams. Orbit controls, soft lighting with a slow day–night cycle, gentle animation and touch controls for phones. Type-checks and builds to a single `dist/index.html`.
+**Play:** [pip-planet.vercel.app](https://pip-planet.vercel.app)
 
-## What players do
+## Features
 
-- Explore 12 areas, including a rubber duck pond, a cherry blossom grove, a glowing mushroom forest and a snowy campfire.
-- Turn 10 bugs into butterflies, recover 8 floppy-disk memories, and plant their own ideas as trees.
-- Fish, play an arcade game, draw constellations, debug with a giant duck, and pet the cat on the server.
-- Fuel the rocket and press **SHIP IT** for fireworks over the whole planet.
+- **12 places to explore** — a rubber duck pond, cherry blossom grove, glowing mushroom forest, snowy campfire, launch pad and more.
+- **Bugs → butterflies** — debug 10 bugs around the planet.
+- **Lost memories** — recover 8 memories from floppy disks scattered across the world.
+- **Idea garden** — plant your own ideas as trees.
+- **Little joys** — fish, play the Commit Catcher arcade game, draw constellations, debug with a giant duck, and pet the cat on the server.
+- **Agent mode (`G`)** — Pip plans and plays by himself, narrating his work in the terminal. He stops at the deploy gate and waits for a human to press **SHIP IT**.
+- **Rocket finale** — fuel the rocket to 100%, launch it, and get a ship card with your stats and git log.
+- **Photo mode (`P`)** — compose postcards with filters including Game Boy and CRT.
+- **Friend links** — shared links float the sender's ideas over a friend's meadow as paper lanterns, with a challenge to beat their run.
+- **Share to X** — postcards and the ship card open a prefilled X post with a friend link and save the card image to attach. On phones, **Share…** uses the native share sheet when available.
+- **Autosave** — progress is saved on the device, so returning players pick up where they left off.
+- **Touch controls** — playable on phones with a joystick, tap-to-walk, jump and interact buttons.
 
-## What gets it shared
+## Tech stack
 
-- **Agent mode (`G`)**: Pip plays by himself and narrates his plan in a terminal, but waits for a human to approve the launch.
-- **Ship card**: the ending gives players a card with their stats and their own git log.
-- **Photo mode (`P`)**: postcards with filters, including Game Boy and CRT.
-- **Friend links**: a shared link floats your ideas over a friend's planet as paper lanterns and challenges them to beat your time.
-- **Progress saves on the device**, so people who bookmark it come back to their own planet.
-- **Sharing on X**: postcards and the ship card open a prefilled X post with a friend link and save the image to attach.
+React 19 · Three.js · Vite · TypeScript · Tailwind CSS 4. The production build bundles JS, CSS and fonts into a single `dist/index.html`.
 
 ## Controls
 
@@ -30,7 +33,7 @@ A nostalgic little planet that **Pip**, a small coding agent, roams. Orbit contr
 | `Space` jump, `E` interact | Jump button, interact button |
 | `G` agent mode · `V` planet view · `P` photo mode · `T` time of day · `M` mute · `H` help | Same tools in the toolbar |
 
-## Run it locally
+## Run locally
 
 ```bash
 npm install
@@ -40,28 +43,11 @@ npm run build      # type-check + build to dist/index.html (single file)
 npm run preview    # preview the production build
 ```
 
-The build inlines the JS, CSS and fonts into `dist/index.html`; `dist/og.jpg` is copied from `public/`.
+`public/og.jpg` (the 1200×630 social preview image) is copied to `dist/og.jpg` during the build.
 
 ## Deploying
 
-This repo is deployed on [Vercel](https://vercel.com) at [pip-planet.vercel.app](https://pip-planet.vercel.app) and connected to GitHub: pushes to `main` deploy to production automatically. `vercel.json` runs `npm run build` and serves `dist/`.
-
-- **Manual:** `npx vercel --prod`.
-- **Custom domain:** the social meta tags in `index.html` (`canonical`, `og:url`, `og:image`, `twitter:image`) and the credits in `src/ui/TitleScreen.tsx` point at `https://pip-planet.vercel.app/`. Update them, then `npm run build`, if you move to another domain.
-
-## Sharing on X
-
-- **Post on 𝕏** (photo mode postcard and the ship card) opens `x.com/intent/post` prefilled with the caption and `https://pip-planet.vercel.app/#p=…`, a friend link carrying your stats and ideas. It also downloads the composed card image, because X intents cannot attach images — drag the downloaded image into the composer, or pre-attach it manually.
-- On phones, **Share…** appears when the Web Share API supports files and shares the image + caption through the native share sheet.
-- **Copy caption** copies the text + friend link, with an `execCommand("copy")` fallback when the Clipboard API is blocked or the page is on plain HTTP.
-- The link preview on X comes from the `og:*` / `twitter:*` tags in `index.html`, pointing at the absolute `https://pip-planet.vercel.app/og.jpg` (1200×630).
-- **Friend links** (`#p=…`) float the sender's ideas over the visitor's planet as paper lanterns. Idea text is capped at 5 × 60 characters and drawn on a canvas label, so it cannot inject HTML. A rude idea is still possible; to restrict lanterns to the built-in ideas, normalize each received string to the closest entry in `IDEAS` (`src/game/content.ts`) inside `parseFriend` (`src/game/store.ts`).
-
-A possible launch post:
-
-> I gave a tiny coding agent his own planet. He'll fix every bug himself, but he won't deploy without a human.
-
-Pair it with a screen recording of the rocket launch.
+The site is deployed on [Vercel](https://vercel.com) at [pip-planet.vercel.app](https://pip-planet.vercel.app). Pushes to `main` deploy to production automatically; `vercel.json` sets the build command (`npm run build`) and output directory (`dist`). For a manual deployment, run `npx vercel --prod`.
 
 ## Project layout
 
