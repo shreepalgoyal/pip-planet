@@ -1,5 +1,6 @@
 import { BUGS, MEMORIES } from "../game/content";
 import { formatTime, friend, fuelOf, useStore } from "../game/store";
+import { trackEvent } from "../lib/analytics";
 
 export default function TitleScreen({ onStart, ready }: { onStart: (auto: boolean) => void; ready: boolean }) {
   const progress = useStore((s) => s.progress);
@@ -66,6 +67,7 @@ export default function TitleScreen({ onStart, ready }: { onStart: (auto: boolea
             href="https://github.com/shreepalgoyal/pip-planet"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackEvent("source_clicked", { from: "title" })}
             className="underline decoration-white/40 underline-offset-2 transition hover:text-white hover:decoration-white"
           >
             source on GitHub

@@ -1,5 +1,7 @@
 # hello, world
 
+![hello, world — Pip the tiny coding agent napping on a tiny planet at sunset](public/og.jpg)
+
 A tiny nostalgic 3D planet that **Pip**, a very small coding agent, calls home. Explore 12 areas, turn bugs into butterflies, recover lost memories, plant ideas as trees, and help Pip ship his planet.
 
 **Play:** [pip-planet.vercel.app](https://pip-planet.vercel.app)
@@ -14,7 +16,7 @@ A tiny nostalgic 3D planet that **Pip**, a very small coding agent, calls home. 
 - **Agent mode (`G`)** — Pip plans and plays by himself, narrating his work in the terminal. He stops at the deploy gate and waits for a human to press **SHIP IT**.
 - **Rocket finale** — fuel the rocket to 100%, launch it, and get a ship card with your stats and git log.
 - **Photo mode (`P`)** — compose postcards with filters including Game Boy and CRT.
-- **Friend links** — shared links float the sender's ideas over a friend's meadow as paper lanterns, with a challenge to beat their run.
+- **Friend links** — short `#p=…` share links float the sender's ideas over a friend's meadow as paper lanterns, with a challenge to beat their run.
 - **Share to X** — postcards and the ship card open a prefilled X post with a friend link and save the card image to attach. On phones, **Share…** uses the native share sheet when available.
 - **Autosave** — progress is saved on the device, so returning players pick up where they left off.
 - **Touch controls** — playable on phones with a joystick, tap-to-walk, jump and interact buttons.

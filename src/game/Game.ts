@@ -12,6 +12,7 @@ import { R, SPOTS, WATER, arcDist, buildTerrain, buildWater, frameAt, offsetDir 
 import { createPost } from "./post";
 import { Sky, type Phase } from "./sky";
 import * as S from "./store";
+import { trackEvent } from "../lib/analytics";
 import { World } from "./world";
 
 const PI = Math.PI;
@@ -196,6 +197,7 @@ export class Game {
     this.audio.start();
     this.audio.setMuted(S.getState().muted);
     S.setState({ screen: "playing" });
+    trackEvent("play", { mode: auto ? "agent" : "player" });
     this.rig.targetDist = 12.5;
     this.rig.pitch = 0.48;
     this.act = { type: "sleep", until: this.t + 0.7 };
@@ -405,6 +407,7 @@ export class Game {
   setAgent(on: boolean) {
     if (S.getState().agentMode === on) return;
     S.setState({ agentMode: on });
+    if (on) trackEvent("agent_mode");
     this.brain.reset();
     this.moveTarget = null;
     this.pending = null;
@@ -458,6 +461,7 @@ export class Game {
     this.pip.face("wink", 1.4);
     this.audio.bite();
     S.setState({ modal: { type: "postcard", image, kind: "photo" } });
+    trackEvent("photo_taken");
   }
 
   private snapshot() {
@@ -471,6 +475,7 @@ export class Game {
     this.moveTarget = null;
     this.pending = null;
     S.setState({ modal, prompt: null });
+    if (modal.type === "help") trackEvent("help_opened");
   }
 
   closeModal() {
@@ -510,6 +515,7 @@ export class Game {
     if (S.getState().progress.ideas.some((i) => i.plot === plot)) return;
     this.world.plantTree(plot, clean);
     S.updateProgress((p) => ({ ideas: [...p.ideas, { plot, text: clean }] }));
+    trackEvent("idea_planted", { count: S.getState().progress.ideas.length });
     this.audio.plant();
     this.pip.face("love", 2.5);
     this.say("it's growing!! 🌱", 2.6);
@@ -524,6 +530,7 @@ export class Game {
   landFish(index: number) {
     const c = CATCHES[index];
     S.updateProgress((p) => ({ fish: [...p.fish, c.name] }));
+    trackEvent("fish_caught", { count: S.getState().progress.fish.length });
     this.audio.collect();
     this.pip.face("star", 2);
     S.commit(`chore: caught ${c.name.toLowerCase()} ${c.icon}`);
@@ -536,6 +543,7 @@ export class Game {
     const win = score >= 15;
     S.updateProgress(() => ({ arcadeBest: Math.max(p.arcadeBest, score), arcadeWon: p.arcadeWon || win }));
     if (win && !p.arcadeWon) {
+      trackEvent("arcade_won", { score });
       S.commit(`perf: high score of ${score} in Commit Catcher`);
       S.toast("🕹️", "High Score!", "The cabinet plays a tiny victory song.");
       this.audio.fanfare();
@@ -548,6 +556,7 @@ export class Game {
     if (S.getState().progress.stars.includes(id)) return;
     this.newStar = this.sky.addConstellation(id, CONSTELLATIONS[id].points, SPOTS.observatory);
     S.updateProgress((p) => ({ stars: [...p.stars, id] }));
+    trackEvent("constellation_done", { count: S.getState().progress.stars.length });
     S.commit(`feat: discovered ${CONSTELLATIONS[id].name}`);
     this.audio.collect();
     if (S.getState().progress.stars.length === 3) S.toast("🏆", "Astronomer", "The night sky has your doodles in it now.", 5000);
@@ -562,6 +571,7 @@ export class Game {
     this.effects.burst(this.head(), 16, { tex: "heart", color: "#ff8fbd", speed: 3, size: 0.34, life: 1.4 });
     if (S.getState().progress.duck) return;
     S.updateProgress(() => ({ duck: true }));
+    trackEvent("duck_debugged");
     S.commit("refactor: explained it to the duck");
     S.toast("🦆", "Rubber Duck Debugging", "The duck accepts payment in bread.");
     this.checkRocket();
@@ -624,6 +634,7 @@ export class Game {
       S.updateProgress((p) => ({ pets: p.pets + 1 }));
       this.say(["purrr…", "who's a good server cat", "she approves your PR", "warm. like the CPU."][prog().pets % 4], 2.2);
       if (first) {
+        trackEvent("cat_petted");
         S.commit("chore: pet the cat (critical path)");
         this.checkRocket();
       }
@@ -641,6 +652,7 @@ export class Game {
       });
       S.toast("☕", "+Caffeine", "Speed boost for 16 seconds.", 2600);
       if (first) {
+        trackEvent("coffee_boost");
         S.commit("chore: acquired coffee");
         this.checkRocket();
       }
@@ -1177,6 +1189,7 @@ export class Game {
     S.commit(bug.def.commit);
     S.toast("🦋", `Fixed: ${bug.def.name}`, bug.def.fix);
     const n = S.getState().progress.bugs.length;
+    trackEvent("bug_fixed", { count: n });
     this.say(n === 1 ? "bug → butterfly. neat!" : n === BUGS.length ? "ZERO BUGS. (for now)" : ["got it!", "squashed (gently)", "that one's a butterfly now", "ship it!"][n % 4], 2.4);
     if (n === BUGS.length) {
       this.after(1.5, () => {
@@ -1204,6 +1217,7 @@ export class Game {
     S.updateProgress((p) => ({ memories: [...p.memories, id] }));
     S.commit(`docs: recovered ${MEMORIES[id].title}`);
     const n = S.getState().progress.memories.length;
+    trackEvent("memory_found", { count: n });
     if (S.getState().agentMode) {
       S.toast("💾", `Memory: ${MEMORIES[id].title}`, MEMORIES[id].text, 5200);
       this.say("oh… i remember this 🥲", 3);
@@ -1321,6 +1335,7 @@ export class Game {
   // ------------------------------------------------------------------ SHIP IT
   ship() {
     if (this.finale || S.fuelOf(S.getState().progress) < 100) return;
+    if (S.getState().progress.shipped === 0) trackEvent("ship_launched");
     if (this.rig.planet) this.togglePlanetView();
     this.setAgent(false);
     S.setState({ cinematic: true, modal: null, prompt: null, photoMode: false, planetView: false, banner: null });
@@ -1405,11 +1420,14 @@ export class Game {
     if (F.t > 10.4 && !F.photo) F.photo = this.snapshot();
     if (F.t > 11.8) {
       const photo = F.photo;
+      const firstShip = S.getState().progress.shipped === 0;
+      const done = S.getState().progress;
       this.finale = null;
       this.afterShip = true;
       S.updateProgress((p) => ({ shipped: p.shipped + 1 }));
       S.commit("chore(release): SHIP IT 🚀 v1.0.0");
       S.setState({ countdown: null, modal: { type: "postcard", kind: "ship", image: photo } });
+      if (firstShip) trackEvent("ship_completed", { bugs: done.bugs.length, memories: done.memories.length, ideas: done.ideas.length });
     }
   }
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Game } from "../game/Game";
 import { BUGS, MEMORIES } from "../game/content";
 import { formatTime, getState, shareHash, useStore, type Progress } from "../game/store";
+import { trackEvent } from "../lib/analytics";
 import { Shell } from "./Modals";
 
 function shareText(p: Progress, kind: "photo" | "ship") {
@@ -174,6 +175,7 @@ export default function Postcard({ game, image, kind }: { game: Game; image: str
       ta.remove();
     }
     setCopied(ok);
+    trackEvent("copy_caption", { kind, ok });
   };
 
   const download = () => {
@@ -210,15 +212,16 @@ export default function Postcard({ game, image, kind }: { game: Game; image: str
         )}
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-        <button disabled={!card} onClick={download} className="btn-juicy rounded-full bg-gradient-to-b from-[#ff9a84] to-[#ff6457] px-5 py-2.5 text-sm font-black text-white shadow-[0_4px_0_#c9433f] disabled:opacity-40">
+        <button disabled={!card} onClick={() => { trackEvent("postcard_download", { kind }); download(); }} className="btn-juicy rounded-full bg-gradient-to-b from-[#ff9a84] to-[#ff6457] px-5 py-2.5 text-sm font-black text-white shadow-[0_4px_0_#c9433f] disabled:opacity-40">
           ⬇ Save image
         </button>
-        <a href={intent} target="_blank" rel="noopener noreferrer" onClick={download} className="btn-juicy rounded-full bg-[#14121c] px-5 py-2.5 text-sm font-black text-white shadow-[0_4px_0_#000]">
+        <a href={intent} target="_blank" rel="noopener noreferrer" onClick={() => { trackEvent("post_on_x", { kind }); download(); }} className="btn-juicy rounded-full bg-[#14121c] px-5 py-2.5 text-sm font-black text-white shadow-[0_4px_0_#000]">
           Post on 𝕏
         </a>
         {canShare && (
           <button
             onClick={async () => {
+              trackEvent("native_share", { kind });
               try {
                 await navigator.share({ files: [await toFile()], text: url ? `${text}\n${url}` : text });
               } catch {

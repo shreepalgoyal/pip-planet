@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { IDEAS } from "./content";
 
 export interface Commit {
   hash: string;
@@ -122,14 +123,67 @@ export interface Friend {
   ms: number;
 }
 
+const clampInt = (v: unknown, max: number) => Math.min(max, Math.max(0, Math.floor(Number(v) || 0)));
+
+// Share links stay short in a post: "#p=<bugs>.<memories>.<ms>.<ideas>".
+// Numbers are base36. A built-in idea is its index as one letter (a–j); a custom
+// idea is "x" + base64url of its text. Older JSON links still parse.
+function toBase64Url(text: string) {
+  let bin = "";
+  for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64Url(token: string) {
+  try {
+    const b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
+    return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+  } catch {
+    return null;
+  }
+}
+
+function encodeIdea(text: string) {
+  const i = IDEAS.indexOf(text);
+  if (i >= 0 && i < 26) return String.fromCharCode(97 + i);
+  return "x" + toBase64Url(text);
+}
+
+function decodeIdea(token: string): string | null {
+  if (token.length === 1) {
+    const i = token.charCodeAt(0) - 97;
+    return i >= 0 && i < IDEAS.length ? IDEAS[i] : null;
+  }
+  if (token.startsWith("x")) {
+    const text = fromBase64Url(token.slice(1))
+      ?.replace(/[\u0000-\u001f\u007f]/g, " ")
+      .trim()
+      .slice(0, 60);
+    return text || null;
+  }
+  return null;
+}
+
 function parseFriend(): Friend | null {
   try {
     const m = window.location.hash.match(/#p=([^&]+)/);
     if (!m) return null;
-    const d = JSON.parse(decodeURIComponent(m[1])) as { i?: unknown; b?: unknown; m?: unknown; t?: unknown };
-    const num = (v: unknown, max: number) => Math.min(max, Math.max(0, Math.floor(Number(v) || 0)));
-    const ideas = Array.isArray(d.i) ? d.i.filter((x): x is string => typeof x === "string").slice(0, 5).map((x) => x.slice(0, 60)) : [];
-    return { ideas, bugs: num(d.b, 10), memories: num(d.m, 8), ms: num(d.t, 1e9) };
+    let raw = m[1];
+    try {
+      raw = decodeURIComponent(raw);
+    } catch {
+      /* already plain */
+    }
+    if (raw.trimStart().startsWith("{")) {
+      const d = JSON.parse(raw) as { i?: unknown; b?: unknown; m?: unknown; t?: unknown };
+      const ideas = Array.isArray(d.i) ? d.i.filter((x): x is string => typeof x === "string").slice(0, 5).map((x) => x.slice(0, 60)) : [];
+      return { ideas, bugs: clampInt(d.b, 10), memories: clampInt(d.m, 8), ms: clampInt(d.t, 1e9) };
+    }
+    const [b, memories, t, ...tokens] = raw.split(".");
+    if (memories === undefined || t === undefined) return null;
+    const ideas = tokens.slice(0, 5).map(decodeIdea).filter((x): x is string => x !== null);
+    return { ideas, bugs: clampInt(parseInt(b, 36), 10), memories: clampInt(parseInt(memories, 36), 8), ms: clampInt(parseInt(t, 36), 1e9) };
   } catch {
     return null;
   }
@@ -138,7 +192,9 @@ function parseFriend(): Friend | null {
 export const friend = parseFriend();
 
 export function shareHash(p: Progress) {
-  return `#p=${encodeURIComponent(JSON.stringify({ i: p.ideas.map((x) => x.text), b: p.bugs.length, m: p.memories.length, t: Math.round(p.playMs) }))}`;
+  const nums = [p.bugs.length.toString(36), p.memories.length.toString(36), Math.max(0, Math.round(p.playMs)).toString(36)];
+  const ideas = p.ideas.slice(0, 5).map((x) => encodeIdea(x.text.slice(0, 60)));
+  return `#p=${nums.concat(ideas).join(".")}`;
 }
 
 const listeners = new Set<() => void>();
