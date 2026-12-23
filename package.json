@@ -1,0 +1,51 @@
+{
+  "name": "pip-planet",
+  "private": true,
+  "version": "1.0.0",
+  "description": "hello, world — a tiny nostalgic 3D planet where Pip, a very small coding agent, turns bugs into butterflies, plants ideas, and ships it.",
+  "homepage": "https://pip-planet.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shreepalgoyal/pip-planet.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shreepalgoyal/pip-planet/issues"
+  },
+  "author": {
+    "name": "Shreepal Goyal",
+    "url": "https://x.com/shreepvl"
+  },
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
+    "clsx": "2.1.1",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "tailwind-merge": "3.4.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.1.17",
+    "@types/node": "22.19.17",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "5.1.1",
+    "tailwindcss": "4.1.17",
+    "typescript": "5.9.3",
+    "vite": "7.3.7",
+    "vite-plugin-singlefile": "2.3.0"
+  }
+}
